@@ -53,7 +53,6 @@ button{font:inherit;color:inherit}
 .guirnalda .casq{fill:var(--ink);fill-opacity:.55}
 .guirnalda .foco{fill:rgba(255,251,242,.28);stroke:var(--ink);stroke-opacity:.35;stroke-width:1;transition:fill .6s ease}
 .guirnalda .foco.on{stroke:none;filter:drop-shadow(0 0 6px var(--c))}
-.guirnalda .foco.nueva{animation:enciende 1.2s ease}
 @keyframes enciende{0%{opacity:.2}30%{opacity:1}45%{opacity:.4}60%,100%{opacity:1}}
 @keyframes brillo{0%,100%{opacity:1}50%{opacity:.7}}
 .luces{text-align:center;font-family:var(--mano);font-size:1.3rem;color:var(--ink-soft);margin:0 0 1.6rem}
@@ -308,9 +307,10 @@ var DIAS = {
    '<p>Hoy cumplimos cuatro meses. Paseamos por Barranco, comimos en Reiwa y esa noche, un minuto antes de que acabara el día, me dijiste que sí.</p>'+
    '<p>Por eso este calendario empieza hoy: una casilla por día hasta Navidad. Algunas son recuerdos, otras son vales que puedes canjear conmigo.</p>'+
    '<div class="secreto" id="secreto1"></div>'},
- 2:{t:'El bote', thumb:'bote', h:
-   foto('bote','Los dos en un bote con chalecos salvavidas')+
-   '<p>Tú con tu boquita de pato y yo con mi cara de «todo bajo control» mientras remaba pésimo. Dábamos vueltas en el mismo sitio y no me importaba nada, porque estaba contigo.</p>'},
+ 2:{t:'Nos escapamos al parque', thumb:'bote', h:
+   foto('bote','Los dos en un bote con chalecos salvavidas en el Parque de la Amistad','Parque de la Amistad')+
+   '<p>¿Te acuerdas del día que nos escapamos al Parque de la Amistad? Nos subimos al bote, tú posando con tu boquita de pato y yo remando como loco jeje</p>'+
+   '<p>Terminé sudando como cerdo, jajaj</p>'},
  3:{t:'Las mil caras de mi princesa', thumb:'cara-lengua', h:
    '<p>Tienes una cara distinta para cada foto y yo las colecciono todas. Toca la foto para pasar a la siguiente.</p>'+
    '<div class="caras" id="caras"><span class="cuenta" id="caras-cuenta">1 / 5</span>'+
@@ -469,7 +469,7 @@ function encender(nueva){
     var on=abiertas.indexOf(i+1)>-1;
     if(on){ n++; f.classList.add('on'); f.style.fill=COLS[i%5];
       if(!reduce){ f.style.animation='brillo '+(2.4+(i%4)*.6)+'s ease-in-out '+((i*.37)%2).toFixed(2)+'s infinite'; } }
-    if(nueva===i+1){ f.style.animation='none'; void f.getBBox(); f.classList.add('nueva'); setTimeout(function(){ f.classList.remove('nueva'); if(!reduce) f.style.animation='brillo 3s ease-in-out infinite'; },1300); }
+    if(nueva===i+1){ f.style.animation='none'; void f.getBBox(); f.style.animation='enciende 1.2s ease'; setTimeout(function(){ f.style.animation=reduce?'':'brillo 3s ease-in-out infinite'; },1300); }
   });
   document.getElementById('luces').textContent = n===0 ? 'cada casilla que abras enciende una luz' : (n===25 ? 'todas las luces encendidas' : n+' de 25 luces encendidas');
 }
@@ -511,7 +511,7 @@ function dibujar(){
   encender();
 }
 lista.addEventListener('click',function(e){
-  var b=e.target.closest('.regalo'); if(!b) return;
+  var b=e.target.closest('.regalo'); if(!b || b.classList.contains('destapando')) return;
   var n=+b.dataset.n;
   if(!disponible(n)){
     b.classList.remove('tiembla'); void b.offsetWidth; b.classList.add('tiembla');
@@ -527,9 +527,9 @@ lista.addEventListener('click',function(e){
 
 /* ---------- abrir casilla ---------- */
 var dlg=document.getElementById('casilla'), cuerpo=document.getElementById('casilla-cuerpo');
-var limpiar=[];
+var limpiar=[], actual=0;
 function abrir(n){
-  limpiar.forEach(function(f){f();}); limpiar=[];
+  limpiar.forEach(function(f){f();}); limpiar=[]; actual=n;
   document.getElementById('casilla-num').textContent=n;
   document.getElementById('casilla-fecha').textContent=n+' de diciembre';
   document.getElementById('casilla-titulo').textContent=DIAS[n].t;
@@ -539,7 +539,8 @@ function abrir(n){
   montarVales();
   var f=EXTRAS[n]; if(f) f();
 }
-function cerrar(){ limpiar.forEach(function(f){f();}); limpiar=[]; cuerpo.querySelectorAll('video').forEach(function(v){v.pause();}); if(dlg.close) dlg.close(); else dlg.removeAttribute('open'); dibujar(); }
+function cerrar(){ limpiar.forEach(function(f){f();}); limpiar=[]; cuerpo.querySelectorAll('video').forEach(function(v){v.pause();}); if(dlg.close) dlg.close(); else dlg.removeAttribute('open'); dibujar();
+  var b=lista.querySelector('[data-n="'+actual+'"]'); if(b) b.focus({preventScroll:true}); }
 document.getElementById('cerrar').addEventListener('click',cerrar);
 dlg.addEventListener('cancel',function(e){ e.preventDefault(); cerrar(); });
 dlg.addEventListener('click',function(e){ if(e.target===dlg) cerrar(); });
@@ -648,6 +649,7 @@ var EXTRAS={
    cv.addEventListener('pointerdown',function(e){ down=true; cv.setPointerCapture(e.pointerId); rascar(e); });
    cv.addEventListener('pointermove',rascar);
    cv.addEventListener('pointerup',function(){ down=false; });
+   cv.addEventListener('pointercancel',function(){ down=false; });
  }
 };
 
