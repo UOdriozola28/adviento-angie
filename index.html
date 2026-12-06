@@ -211,6 +211,20 @@ dialog[open] .hoja{animation:abre .5s cubic-bezier(.2,.8,.3,1)}
 .toast.ver{opacity:1}
 .chispa{position:fixed;z-index:70;pointer-events:none;line-height:1}
 
+.navidad{position:relative;overflow:hidden;border-radius:16px;margin:0 0 1.2rem;padding:2.4rem 1.2rem 1.5rem;text-align:center;color:#FFF6E8;
+  background:radial-gradient(circle at 50% 0%,rgba(255,210,122,.25),transparent 60%),linear-gradient(165deg,#1E4A38 0%,#2F6B4F 50%,#7E2B2F 100%)}
+.navidad .copo{position:absolute;top:-16px;color:#fff;pointer-events:none;animation:nevar linear infinite}
+@keyframes nevar{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(12px,170px) rotate(180deg)}100%{transform:translate(-6px,360px) rotate(360deg)}}
+.navidad-luces{position:absolute;top:10px;left:8%;right:8%;display:flex;justify-content:space-between;border-top:1.5px solid rgba(255,246,232,.35);border-radius:50%/0 0 100% 100%}
+.navidad-luces i{width:8px;height:12px;border-radius:50%;margin-top:2px;background:#F2612F;box-shadow:0 0 8px currentColor;animation:titila 1.6s ease-in-out infinite}
+.navidad-luces i:nth-child(2n){background:#FFC94D;color:#FFC94D;animation-delay:.4s}
+.navidad-luces i:nth-child(3n){background:#EF7A94;color:#EF7A94;animation-delay:.8s}
+.navidad-luces i:nth-child(4n){background:#7BD3A4;color:#7BD3A4;animation-delay:1.2s}
+@keyframes titila{0%,100%{opacity:1}50%{opacity:.35}}
+.navidad-iconos{font-size:1.6rem;letter-spacing:.3rem;margin:.2rem 0 .6rem !important;position:relative;z-index:1}
+.navidad-tit{font-family:var(--serif);font-size:1.55rem;line-height:1.15;margin:0 0 .6rem !important;position:relative;z-index:1}
+.navidad-txt{font-size:1rem !important;line-height:1.65;margin:0 !important;position:relative;z-index:1;opacity:.95}
+
 @media (prefers-reduced-motion:reduce){
   *{animation:none !important;transition:none !important}
 }
@@ -327,9 +341,16 @@ var DIAS = {
  5:{t:'Huancaya', thumb:'huancaya', h:
    foto('huancaya','Los dos frente a una catarata en Huancaya','y tu arete de girasol')+
    '<p>Las cataratas detrás, tú sacándome la lengua y yo haciéndome el serio. Es de mis fotos favoritas de los dos.</p>'},
- 6:{t:'Nos falta la serie', h:
-   '<p>Vimos la película de La gran sangre y nos quedamos con ganas de más. Así que este vale es para terminar la historia como se debe.</p>'+
-   vale('gransangre','Maratón de La gran sangre','La serie completa, los dos juntos y con canchita.')},
+ 6:{t:'Nuestra cita navideña', h:
+   '<div class="navidad" id="navidad">'+
+     '<div class="navidad-luces" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'+
+     '<p class="navidad-iconos" aria-hidden="true">🎄 🍿 🎬 🧦 🌙</p>'+
+     '<p class="navidad-tit">Noche de pelis navideñas</p>'+
+     '<p class="navidad-txt">Tú y yo, galletas, películas de Navidad y los dos con nuestras pijamas navideñas hasta quedarnos dormidos.</p>'+
+   '</div>'+
+   '<p class="pregunta">¿Con cuál empezamos?</p>'+
+   '<div class="opciones" id="peli-navidad"><button class="opcion" type="button">Mi pobre angelito</button><button class="opcion" type="button">El Grinch</button><button class="opcion" type="button">Elf</button><button class="opcion" type="button">El expreso polar</button><button class="opcion" type="button">Love Actually</button></div>'+
+   vale('navidad','Cita navideña','Pelis de Navidad y a dormir con nuestras pijamas navideñas.')},
  7:{t:'16 de octubre', thumb:'pizza-ella', h:
    dos('pizza-ella','Angie sonriendo en Pizza Hut','tú','pizza-yo','Walinn estirando la mano en Pizza Hut','yo')+
    '<p>Te probaste un sombrero tejido que te quedaba demasiado bien y terminamos en Pizza Hut. Esa sonrisa tuya frente al plato es de las cosas más lindas que he fotografiado.</p>'},
@@ -587,6 +608,29 @@ var EXTRAS={
  4:function(){
    var b=document.getElementById('ir-a-verlo'), nota=document.getElementById('nota-gatito');
    b.addEventListener('click',function(){ lluvia(b); nota.textContent='Ya voy en camino.'; });
+ },
+ 6:function(){
+   var box=document.getElementById('navidad');
+   var copos=['❄','❅','❆','•'];
+   for(var i=0;i<28;i++){
+     var c=document.createElement('span'); c.className='copo'; c.setAttribute('aria-hidden','true');
+     c.textContent=copos[i%4];
+     c.style.left=(Math.random()*100).toFixed(1)+'%';
+     c.style.fontSize=(8+Math.random()*12).toFixed(0)+'px';
+     c.style.animationDuration=(4+Math.random()*5).toFixed(1)+'s';
+     c.style.animationDelay=(-Math.random()*8).toFixed(1)+'s';
+     c.style.opacity=(0.5+Math.random()*0.5).toFixed(2);
+     box.appendChild(c);
+   }
+   var el=document.getElementById('peli-navidad'), sel=leer('peli-navidad',null);
+   el.querySelectorAll('.opcion').forEach(function(o){
+     if(o.textContent===sel) o.classList.add('elegida');
+     o.addEventListener('click',function(){
+       el.querySelectorAll('.opcion').forEach(function(x){x.classList.remove('elegida');});
+       o.classList.add('elegida'); guardar('peli-navidad',o.textContent); lluvia(o);
+       toast('Empezamos con '+o.textContent+'. Prepara la pijama.');
+     });
+   });
  },
  9:function(){ var r=document.getElementById('rehen'); r.addEventListener('click',function(){ r.classList.toggle('visto'); }); },
  11:function(){
